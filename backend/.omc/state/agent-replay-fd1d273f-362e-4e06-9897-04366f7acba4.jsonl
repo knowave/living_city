@@ -63,3 +63,29 @@
 {"t":0,"agent":"arepo-i","agent_type":"repo-impl-worker","event":"agent_stop","success":true,"duration_ms":2837}
 {"t":0,"agent":"a92e170","agent_type":"untracked-native-fork","event":"agent_stop","success":true,"synthetic":true,"telemetry_status":"unmatched_stop","reason":"SubagentStop arrived without a matching SubagentStart; native Agent/Task start telemetry was not observed."}
 {"t":0,"agent":"a3d7b3f","agent_type":"untracked-native-fork","event":"agent_stop","success":true,"synthetic":true,"telemetry_status":"unmatched_stop","reason":"SubagentStop arrived without a matching SubagentStart; native Agent/Task start telemetry was not observed."}
+{"t":0,"agent":"system","event":"skill_invoked","skill_name":"oh-my-claudecode:team"}
+{"t":0,"agent":"asse-do","agent_type":"sse-docs","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"asse-do","agent_type":"sse-docs","event":"agent_stop","success":true,"duration_ms":40891}
+{"t":0,"agent":"asse-im","agent_type":"sse-impl","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"asse-do","agent_type":"sse-docs","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"asse-do","agent_type":"sse-docs","event":"agent_stop","success":true,"duration_ms":1829}
+{"t":0,"agent":"a999cb0","agent_type":"sse-impl","event":"agent_stop","success":true,"duration_ms":192078}
+{"t":0,"agent":"asse-im","agent_type":"sse-impl","event":"agent_stop","success":true,"duration_ms":256186}
+{"t":0,"agent":"asse-te","agent_type":"sse-tester","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"asse-im","agent_type":"sse-impl","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"asse-im","agent_type":"sse-impl","event":"agent_stop","success":true,"duration_ms":4047}
+{"t":0,"agent":"a7e88cf","agent_type":"sse-tester","event":"agent_stop","success":true,"duration_ms":192853}
+{"t":0,"agent":"asse-te","agent_type":"sse-tester","event":"agent_stop","success":true,"duration_ms":308721}
+{"t":0,"agent":"acadded","agent_type":"untracked-native-fork","event":"agent_stop","success":true,"synthetic":true,"telemetry_status":"unmatched_stop","reason":"SubagentStop arrived without a matching SubagentStart; native Agent/Task start telemetry was not observed."}
+{"t":0,"agent":"a7435d0","agent_type":"untracked-native-fork","event":"agent_stop","success":true,"synthetic":true,"telemetry_status":"unmatched_stop","reason":"SubagentStop arrived without a matching SubagentStart; native Agent/Task start telemetry was not observed."}
+{"t":0,"agent":"a32c215","agent_type":"untracked-native-fork","event":"agent_stop","success":true,"synthetic":true,"telemetry_status":"unmatched_stop","reason":"SubagentStop arrived without a matching SubagentStart; native Agent/Task start telemetry was not observed."}
+{"t":0,"agent":"a808148","agent_type":"untracked-native-fork","event":"agent_stop","success":true,"synthetic":true,"telemetry_status":"unmatched_stop","reason":"SubagentStop arrived without a matching SubagentStart; native Agent/Task start telemetry was not observed."}
+{"t":0,"agent":"a6cc5ee","agent_type":"untracked-native-fork","event":"agent_stop","success":true,"synthetic":true,"telemetry_status":"unmatched_stop","reason":"SubagentStop arrived without a matching SubagentStart; native Agent/Task start telemetry was not observed."}
+{"t":0,"agent":"a556945","agent_type":"untracked-native-fork","event":"agent_stop","success":true,"synthetic":true,"telemetry_status":"unmatched_stop","reason":"SubagentStop arrived without a matching SubagentStart; native Agent/Task start telemetry was not observed."}
+{"t":0,"agent":"a8ab1ae","agent_type":"untracked-native-fork","event":"agent_stop","success":true,"synthetic":true,"telemetry_status":"unmatched_stop","reason":"SubagentStop arrived without a matching SubagentStart; native Agent/Task start telemetry was not observed."}
+{"t":0,"agent":"a723a7a","agent_type":"untracked-native-fork","event":"agent_stop","success":true,"synthetic":true,"telemetry_status":"unmatched_stop","reason":"SubagentStop arrived without a matching SubagentStart; native Agent/Task start telemetry was not observed."}
+{"t":0,"agent":"asse-te","agent_type":"sse-tester","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"a268040","agent_type":"test-engineer","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"asse-te","agent_type":"sse-tester","event":"agent_stop","success":true,"duration_ms":21417}
+{"t":0,"agent":"a268040","agent_type":"test-engineer","event":"agent_stop","success":true,"duration_ms":645916}
+{"t":0,"agent":"ae8b15d","agent_type":"untracked-native-fork","event":"agent_stop","success":true,"synthetic":true,"telemetry_status":"unmatched_stop","reason":"SubagentStop arrived without a matching SubagentStart; native Agent/Task start telemetry was not observed."}

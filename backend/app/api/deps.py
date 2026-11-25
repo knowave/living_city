@@ -1,5 +1,5 @@
-from collections.abc import Generator
-from contextlib import contextmanager
+from collections.abc import Callable, Generator
+from contextlib import AbstractContextManager, contextmanager
 
 from fastapi import Depends
 from sqlalchemy import create_engine
@@ -12,10 +12,12 @@ from app.repositories.interfaces import UnitOfWork
 from app.repositories.sqlalchemy import PgAdvisoryOwnershipLock, SqlAlchemyUnitOfWork
 from app.runner.manager import RunnerManager
 from app.services.city_query_service import CityQueryService
+from app.services.event_service import EventStreamService
 from app.services.world_service import WorldService
 from app.simulation.engine_adapter import SimulationEngineAdapter
 from app.simulation.interfaces import SimulationEnginePort
 from app.usecases.city import CityQueryUseCase
+from app.usecases.events import EventStreamUseCase
 from app.usecases.world import WorldUseCase
 
 
@@ -85,3 +87,20 @@ def build_runner_manager() -> RunnerManager:
 
 def get_city_query_use_case(uow: UnitOfWork = Depends(get_uow)) -> CityQueryUseCase:
     return CityQueryService(uow)
+
+
+EventScope = Callable[[], AbstractContextManager[EventStreamUseCase]]
+
+
+@contextmanager
+def event_use_case_scope() -> Generator[EventStreamUseCase, None, None]:
+    """
+    Fresh session per call (SSE polls);
+    closed as soon as the call returns.
+    """
+    with SessionLocal() as db:
+        yield EventStreamService(SqlAlchemyUnitOfWork(db, snapshot_keep_latest=settings.SNAPSHOT_KEEP_LATEST))
+
+
+def get_event_scope() -> EventScope:
+    return event_use_case_scope

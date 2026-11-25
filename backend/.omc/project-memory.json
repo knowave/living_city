@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastScanned": 1794483964712,
+  "lastScanned": 1795586195294,
   "projectRoot": "/Users/ian/private/living_city/backend",
   "techStack": {
     "languages": [
@@ -57,7 +57,7 @@
       "path": "alembic",
       "purpose": null,
       "fileCount": 1,
-      "lastAccessed": 1794483964700,
+      "lastAccessed": 1795586195278,
       "keyFiles": [
         "README.md"
       ]
@@ -66,7 +66,7 @@
       "path": "app",
       "purpose": "Application code",
       "fileCount": 2,
-      "lastAccessed": 1794483964700,
+      "lastAccessed": 1795586195278,
       "keyFiles": [
         "__init__.py",
         "main.py"
@@ -75,20 +75,21 @@
     "tests": {
       "path": "tests",
       "purpose": "Test files",
-      "fileCount": 4,
-      "lastAccessed": 1794483964703,
+      "fileCount": 7,
+      "lastAccessed": 1795586195279,
       "keyFiles": [
         "__init__.py",
+        "conftest.py",
         "test_architecture.py",
-        "test_health.py",
-        "test_models.py"
+        "test_engine_adapter.py",
+        "test_engine_mapper.py"
       ]
     },
     "app/api": {
       "path": "app/api",
       "purpose": "API routes",
       "fileCount": 2,
-      "lastAccessed": 1794483964704,
+      "lastAccessed": 1795586195280,
       "keyFiles": [
         "__init__.py",
         "deps.py"
@@ -98,40 +99,18 @@
       "path": "app/models",
       "purpose": "Data models",
       "fileCount": 15,
-      "lastAccessed": 1794483964705,
+      "lastAccessed": 1795586195280,
       "keyFiles": [
         "__init__.py",
         "account.py",
         "building.py"
       ]
     },
-    "app/schemas": {
-      "path": "app/schemas",
-      "purpose": "Schema definitions",
-      "fileCount": 4,
-      "lastAccessed": 1794483964705,
-      "keyFiles": [
-        "__init__.py",
-        "city.py",
-        "enums.py"
-      ]
-    },
-    "app/services": {
-      "path": "app/services",
-      "purpose": "Business logic services",
-      "fileCount": 3,
-      "lastAccessed": 1794483964705,
-      "keyFiles": [
-        "__init__.py",
-        "city_query_service.py",
-        "world_service.py"
-      ]
-    },
     "tests/services": {
       "path": "tests/services",
       "purpose": "Business logic services",
-      "fileCount": 4,
-      "lastAccessed": 1794483964707,
+      "fileCount": 5,
+      "lastAccessed": 1795586195280,
       "keyFiles": [
         "__init__.py",
         "fakes.py",
@@ -186,6 +165,24 @@
       "path": "app/api/v1/endpoints/worlds.py",
       "accessCount": 1,
       "lastAccessed": 1794480588982,
+      "type": "file"
+    },
+    {
+      "path": "tests/perf/test_sse_perf.py",
+      "accessCount": 1,
+      "lastAccessed": 1795591476746,
+      "type": "file"
+    },
+    {
+      "path": "tests/integration/sse_support.py",
+      "accessCount": 1,
+      "lastAccessed": 1795591476798,
+      "type": "file"
+    },
+    {
+      "path": "tests/integration/test_sse.py",
+      "accessCount": 1,
+      "lastAccessed": 1795591487545,
       "type": "file"
     }
   ],

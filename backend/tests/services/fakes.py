@@ -13,6 +13,7 @@ from app.schemas.city import (
     MovementRead,
 )
 from app.schemas.enums import MetricPeriod, WorldStatus
+from app.schemas.event import WorldEventRead
 from app.schemas.world import PolicyRead, WorldRead
 from app.simulation.interfaces import EngineBatch, SimulationEngineError, SimulationEnginePort
 
@@ -157,9 +158,13 @@ class FakeEnginePort(SimulationEnginePort):
 class FakeEvents(i.WorldEventRepository):
     def __init__(self) -> None:
         self.seq: dict[uuid.UUID, int] = {}
+        self.items: list[tuple[uuid.UUID, WorldEventRead]] = []
 
     def max_sequence(self, world_id):
         return self.seq.get(world_id, 0)
+
+    def list_after(self, world_id, after, limit):
+        return [e for w, e in self.items if w == world_id and e.sequence > after][:limit]
 
 
 class FakeChunks(i.MapChunkRepository):

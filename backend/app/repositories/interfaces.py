@@ -21,6 +21,7 @@ from app.schemas.city import (
     MovementRead,
 )
 from app.schemas.enums import AccountOwnerType, WorldStatus
+from app.schemas.event import WorldEventRead
 from app.schemas.world import PolicyRead, WorldRead
 from app.simulation.interfaces import EngineBatch
 
@@ -127,6 +128,10 @@ class WorldEventRepository(ABC):
     @abstractmethod
     def max_sequence(self, world_id: UUID) -> int:
         """0 if no events."""
+
+    @abstractmethod
+    def list_after(self, world_id: UUID, after: int, limit: int) -> list[WorldEventRead]:
+        """sequence > after, ascending, at most limit."""
 
 
 class MapChunkRepository(ABC):

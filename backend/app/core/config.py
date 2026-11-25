@@ -14,6 +14,10 @@ class Settings(BaseSettings):
     RUNNER_BACKOFF_MAX_MS: int = 30000
     RUNNER_SHUTDOWN_TIMEOUT_MS: int = 10000
     SNAPSHOT_KEEP_LATEST: int = 3
+    SSE_POLL_INTERVAL_MS: int = 500
+    SSE_BATCH_SIZE: int = 500
+    SSE_HEARTBEAT_INTERVAL_MS: int = 15000
+    SSE_RETRY_MS: int = 3000
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

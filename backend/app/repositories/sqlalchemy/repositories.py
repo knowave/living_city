@@ -59,6 +59,7 @@ from app.schemas.city import (
     MovementRead,
 )
 from app.schemas.enums import AccountOwnerType, WorldStatus
+from app.schemas.event import WorldEventRead
 from app.schemas.world import PolicyRead, WorldRead
 from app.simulation.interfaces import EngineBatch
 
@@ -349,6 +350,15 @@ class SqlWorldEventRepository(WorldEventRepository):
                 WorldEvent.world_id == world_id
             )
         )
+
+    def list_after(self, world_id: UUID, after: int, limit: int) -> list[WorldEventRead]:
+        rows = self._s.scalars(
+            select(WorldEvent)
+            .where(WorldEvent.world_id == world_id, WorldEvent.sequence > after)
+            .order_by(WorldEvent.sequence)
+            .limit(limit)
+        )
+        return [WorldEventRead.model_validate(r) for r in rows]
 
 
 class SqlMapChunkRepository(MapChunkRepository):

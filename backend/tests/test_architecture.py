@@ -28,6 +28,7 @@ EXPECTED_WORLD_ROUTES = {
     ("PATCH", "/api/v1/worlds/{world_id}/simulation"),
     ("PATCH", "/api/v1/worlds/{world_id}/policies"),
     ("POST", "/api/v1/worlds/{world_id}/ticks"),
+    ("GET", "/api/v1/worlds/{world_id}/events"),
 }
 ENGINE_ALLOWED = {
     "app/simulation/engine_adapter.py",
