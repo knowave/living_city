@@ -6,7 +6,8 @@ import { chunkKey } from '../map/tiles'
 import { CHUNKS_PER_SIDE, type ChunkKey } from '../map/types'
 import citizenSystemSrc from './CitizenSystem.ts?raw'
 import citizenVisibilitySrc from './citizenVisibility.ts?raw'
-import { CitizenSystem } from './CitizenSystem'
+import type { CitizenSystem } from './CitizenSystem'
+import { MockCitizenSystem } from './mock/mockCitizenSystem'
 import { MASK_SIZE, chunkMask, inMask } from './citizenVisibility'
 import mockEngineSrc from './mock/mockEngine.ts?raw'
 import travelTimeSrc from './mock/travelTime.ts?raw'
@@ -24,7 +25,7 @@ const ALL: ChunkKey[] = []
 for (let x = 0; x < CHUNKS_PER_SIDE; x++) for (let z = 0; z < CHUNKS_PER_SIDE; z++) ALL.push(chunkKey(x, z))
 const setsOf = (visible: ChunkKey[], active = visible): ChunkSets => ({ visible: new Set(visible), active: new Set(active), center: [0, 0] })
 const allSets = setsOf(ALL)
-const make = (count: number, speed: 1 | 4 | 16 = 1) => new CitizenSystem(city, DEFAULT_SEED, count, 0, speed, grid)
+const make = (count: number, speed: 1 | 4 | 16 = 1) => new MockCitizenSystem(city, DEFAULT_SEED, count, 0, speed, grid)
 
 // run frames until every visible moving citizen has its path (drain budget spreads it over frames)
 function settle(s: CitizenSystem, now: number, sets: ChunkSets) {

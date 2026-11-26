@@ -1,6 +1,7 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
+import type { WorldSnapshot } from '../../api/snapshot'
 import type { CitizenLayerApi } from '../citizens/CitizenLayer'
 import type { CitizenDebugInfo, CitizenPerf } from '../citizens/CitizenSystem'
 import type { Speed } from '../citizens/SimClock'
@@ -32,6 +33,7 @@ declare global {
   interface Window {
     __lcDebug?: {
       stats: () => DebugStats | null
+      snapshot: () => { worldId: string; as_of_tick: number; event_cursor: number } | null // REST mode only
       activeKeys: () => string[]
       panTo: (x: number, z: number) => void
       screenPointOf: (buildingId: string) => { x: number; y: number } | null
@@ -65,9 +67,10 @@ interface Props {
   city: CityMap
   selectedId: string | null
   statsRef: { current: DebugStats | null }
+  snapshotRef?: { current: WorldSnapshot | null }
 }
 
-export function DebugMeter({ managerRef, city, selectedId, statsRef, apiRef, bridgeRef }: Props) {
+export function DebugMeter({ managerRef, city, selectedId, statsRef, apiRef, bridgeRef, snapshotRef }: Props) {
   const tracker = useMemo(() => createFpsTracker(), [])
   const latest = useRef<DebugStats | null>(null)
   const selRef = useRef(selectedId)
@@ -110,6 +113,10 @@ export function DebugMeter({ managerRef, city, selectedId, statsRef, apiRef, bri
     }
     window.__lcDebug = {
       stats: () => latest.current,
+      snapshot: () => {
+        const s = snapshotRef?.current
+        return s ? { worldId: s.worldId, as_of_tick: s.as_of_tick, event_cursor: s.event_cursor } : null
+      },
       activeKeys: () => managerRef.current?.activeKeys() ?? [],
       panTo: (x, z) => {
         if (!controls) return
@@ -177,7 +184,7 @@ export function DebugMeter({ managerRef, city, selectedId, statsRef, apiRef, bri
     return () => {
       delete window.__lcDebug
     }
-  }, [camera, controls, gl, city, managerRef, scene, apiRef, bridgeRef])
+  }, [camera, controls, gl, city, managerRef, scene, apiRef, bridgeRef, snapshotRef])
 
   return null
 }

@@ -1,0 +1,1 @@
+{"active":true,"current_phase":"team-exec","state":{"team_name":"phase4-rest","agent_count":6,"agent_types":"executor(sonnet)x5,executor(opus)x1","task":"spec .omc/specs/deep-interview-phase4-rest.md","fix_loop_count":0,"max_fix_loops":3,"linked_ralph":false,"stage_history":"team-plan:2026-11-25,team-exec:2026-11-25"}}

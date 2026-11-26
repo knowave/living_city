@@ -3,13 +3,11 @@ import type { CityMap } from '../map/types'
 import { CitizenStore } from './CitizenStore'
 import { MASK_SIZE, chunkMask, inMask } from './citizenVisibility'
 import { toCitizen, toMovementEvent } from './mapper'
-import { MockEngine, generateCitizens } from './mock/mockEngine'
-import { MovementSystem, idlePosition, positionAt, type Point } from './MovementSystem'
+import { MovementSystem } from './MovementSystem'
 import { DRAIN_BUDGET_MS, PathService } from './PathService'
-import { findPath } from './pathFinder'
-import { buildRoadGrid, entranceTile, type RoadGrid } from './roadGrid'
-import { SimClock, type Speed } from './SimClock'
-import { straightPolyline, toSidewalk } from './sidewalk'
+import { buildRoadGrid, type RoadGrid } from './roadGrid'
+import type { Speed } from './SimClock'
+import type { CitizenReadDTO } from '../../api/types'
 import { EmploymentStatus, type CitizenDTO, type MovementEvent } from './types'
 
 export interface CitizenDebugInfo {
@@ -32,63 +30,81 @@ export interface CitizenPerf {
 
 const EMPTY_MASK = new Uint8Array(MASK_SIZE)
 
-// Frame core: no React, no WebGL. Rebuilding (count change) = new instance: tick restarts at 0, pass the current speed.
+export interface TickClock {
+  readonly speed: Speed
+  tickAt(nowMs: number): number
+  setSpeed(speed: Speed, nowMs: number): void
+}
+
+// REST mode: display time is the snapshot's as_of_tick; nothing advances locally.
+class FixedClock implements TickClock {
+  tick = 0
+  readonly speed: Speed = 1
+  tickAt(): number {
+    return this.tick
+  }
+  setSpeed(): void {}
+}
+
+const quiet = () => {}
+
+// Frame core: no React, no WebGL, no mock code. Mock mode = MockCitizenSystem (mock/), REST mode = replaceSnapshot().
 export class CitizenSystem {
-  readonly store: CitizenStore
-  readonly movement: MovementSystem
-  readonly paths: PathService
-  readonly clock: SimClock
+  store!: CitizenStore
+  movement!: MovementSystem
+  paths!: PathService
+  slots!: Int32Array
+  colorIdx!: Uint8Array // 0 EMPLOYED, 1 UNEMPLOYED, 2 other
+  readonly clock: TickClock
   readonly grid: RoadGrid
-  readonly slots: Int32Array
-  readonly colorIdx: Uint8Array // 0 EMPLOYED, 1 UNEMPLOYED, 2 other
   readonly perf: CitizenPerf = { simMs: 0, moveMs: 0, pathMs: 0, pathQueue: 0, pathMisses: 0 }
   visibleCount = 0
   lastTick = 0
 
-  private readonly city: CityMap
-  private readonly seed: number
-  private readonly initial: CitizenDTO[]
-  private readonly engine: MockEngine
-  private readonly requested: Uint8Array // path request queued or resolved for the current trip
+  protected readonly city: CityMap
+  protected dtos: readonly CitizenDTO[] = []
+  protected engine: { advanceTo(tick: number): void } | null = null
+  private requested!: Uint8Array // path request queued or resolved for the current trip
   private readonly visMask = new Uint8Array(MASK_SIZE)
   private readonly actMask = new Uint8Array(MASK_SIZE)
   private lastSets: ChunkSets | null = null
 
-  constructor(city: CityMap, seed: number, count: number, nowMs: number, speed: Speed = 1, grid = buildRoadGrid(city)) {
+  constructor(city: CityMap, grid: RoadGrid = buildRoadGrid(city), clock: TickClock = new FixedClock()) {
     this.city = city
-    this.seed = seed
     this.grid = grid
-    this.initial = generateCitizens(city, grid, seed, count)
-    const n = this.initial.length
-    this.store = new CitizenStore(this.initial.map((d) => toCitizen(d)))
-    this.movement = new MovementSystem(city, grid, this.store)
-    this.paths = new PathService(grid, city)
+    this.clock = clock
+    this.load([], [])
+  }
+
+  // (Re)builds all per-citizen state. trips[i] = trip in progress at the current tick, or null (idle at current_building_id).
+  protected load(dtos: readonly CitizenDTO[], trips: readonly (MovementEvent | null)[]): void {
+    this.dtos = dtos
+    const n = dtos.length
+    this.store = new CitizenStore(dtos.map((d) => toCitizen(d, quiet)))
+    trips.forEach((e) => e && this.store.applyMovement(e))
+    this.movement = new MovementSystem(this.city, this.grid, this.store)
+    this.paths = new PathService(this.grid, this.city)
+    const movement = this.movement
     this.paths.onResolved = (i, p) => {
-      this.movement.polyOf[i] = p
+      movement.polyOf[i] = p
     }
-    this.clock = new SimClock(nowMs, speed)
     this.slots = new Int32Array(n)
     this.requested = new Uint8Array(n)
+    this.visibleCount = 0
     this.colorIdx = Uint8Array.from(this.store.citizens, (c) =>
       c.employmentStatus === EmploymentStatus.EMPLOYED ? 0 : c.employmentStatus === EmploymentStatus.UNEMPLOYED ? 1 : 2,
     )
-    this.engine = new MockEngine(city, grid, seed, this.initial, {
-      movement: (dto) => {
-        const e = toMovementEvent(dto)
-        const i = e ? this.store.index.get(e.citizenId) : undefined
-        if (!e || i === undefined) return
-        this.store.applyMovement(e)
-        this.movement.invalidate(i)
-        this.dropPath(i)
-      },
-      arrival: (id, buildingId) => {
-        const i = this.store.index.get(id)
-        if (i === undefined) return
-        this.store.applyArrival(id, buildingId)
-        this.movement.invalidate(i)
-        this.dropPath(i)
-      },
-    })
+  }
+
+  // Atomic in-place swap of all citizen data from one /view snapshot (no GPU resources touched).
+  replaceSnapshot(s: { as_of_tick: number; citizens: readonly CitizenReadDTO[] }): void {
+    if (!(this.clock instanceof FixedClock)) throw new Error('replaceSnapshot is REST-mode only')
+    this.clock.tick = s.as_of_tick
+    this.lastTick = s.as_of_tick
+    this.load(
+      s.citizens,
+      s.citizens.map((c) => (c.current_activity === 'MOVING' && c.movement ? toMovementEvent({ citizen_id: c.id, ...c.movement }) : null)),
+    )
   }
 
   get total(): number {
@@ -108,7 +124,7 @@ export class CitizenSystem {
     const t0 = performance.now()
     const tick = this.clock.tickAt(nowMs)
     this.lastTick = tick
-    this.engine.advanceTo(Math.floor(tick))
+    this.engine?.advanceTo(Math.floor(tick))
     const t1 = performance.now()
 
     if (sets !== this.lastSets) {
@@ -173,38 +189,12 @@ export class CitizenSystem {
     }
   }
 
-  // Independent expectation: a fresh MockEngine (same seed, this citizen only) advanced to floor(tick) and a fresh A* path.
-  expectedFresh(id: string, tick: number): { x: number; z: number } | null {
-    const i = this.store.index.get(id)
-    if (i === undefined) return null
-    let trip: MovementEvent | null = null
-    let at = this.initial[i].current_building_id
-    const engine = new MockEngine(this.city, this.grid, this.seed, [this.initial[i]], {
-      movement: (d) => {
-        trip = toMovementEvent(d)
-      },
-      arrival: (_, b) => {
-        trip = null
-        at = b
-      },
-    })
-    engine.advanceTo(Math.floor(tick))
-    const out: Point = { x: 0, z: 0, heading: 0 }
-    const t = trip as MovementEvent | null
-    if (t) {
-      const from = entranceTile(this.grid, this.city.buildingById.get(t.fromBuildingId)!)
-      const to = entranceTile(this.grid, this.city.buildingById.get(t.toBuildingId)!)
-      const path = findPath(this.grid, from, to)
-      positionAt(t, path ? toSidewalk(path) : straightPolyline(from, to), tick, out)
-    } else {
-      const b = at ? this.city.buildingById.get(at) : undefined
-      if (!b) return null
-      idlePosition(this.grid, b, i, out)
-    }
-    return { x: out.x, z: out.z }
+  // mock mode overrides (debug hook); REST has no independent expectation
+  expectedFresh(_id: string, _tick: number): { x: number; z: number } | null {
+    return null
   }
 
-  private dropPath(i: number): void {
+  protected dropPath(i: number): void {
     if (!this.requested[i]) return
     this.requested[i] = 0
     this.paths.cancel(i)

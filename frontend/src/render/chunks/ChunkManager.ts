@@ -1,12 +1,14 @@
 import * as THREE from 'three'
 import { buildingTransform, styleOf } from '../buildings/buildingStyle'
 import { chunkKey, worldToChunk } from '../map/tiles'
-import { CHUNK_SIZE, type ChunkKey, type CityMap } from '../map/types'
+import { CHUNK_SIZE, type Building, type ChunkKey, type CityMap } from '../map/types'
 import { buildGroundBuffers } from './groundGeometry'
 import type { ChunkSets } from './visibility'
 
 export const MAX_ACTIVATIONS_PER_FRAME = 8
 const SELECTED_COLOR = new THREE.Color('#ff4d4d')
+
+export type BuildingIndex = Pick<CityMap, 'buildingById' | 'buildingsByChunk'>
 
 interface ActiveChunk {
   ground: THREE.Mesh
@@ -22,7 +24,8 @@ export class ChunkManager {
   private selectedId: string | null = null
 
   private readonly root: THREE.Group
-  private readonly city: CityMap
+  private city: CityMap
+  private lastSets: ChunkSets | null = null
 
   constructor(root: THREE.Group, city: CityMap) {
     this.root = root
@@ -42,6 +45,7 @@ export class ChunkManager {
   }
 
   sync(sets: ChunkSets): void {
+    this.lastSets = sets
     for (const key of [...this.active.keys()]) if (!sets.active.has(key)) this.deactivate(key)
     const queued = new Set(this.queue.filter((k) => sets.active.has(k)))
     for (const key of sets.active) {
@@ -57,6 +61,17 @@ export class ChunkManager {
       const vb = sets.visible.has(b) ? 0 : 1
       return va - vb || dist(a) - dist(b)
     })
+  }
+
+  /** Re-queue after chunks were loaded into city.chunks (REST lazy fetch). */
+  refresh(): void {
+    if (this.lastSets) this.sync(this.lastSets)
+  }
+
+  /** Swap the building snapshot, reusing existing InstancedMeshes where capacity allows. */
+  setBuildings(index: BuildingIndex): void {
+    this.city = { ...this.city, buildingById: index.buildingById, buildingsByChunk: index.buildingsByChunk }
+    for (const [key, entry] of this.active) this.syncBuildings(key, entry)
   }
 
   update(): void {
@@ -114,23 +129,38 @@ export class ChunkManager {
     ground.raycast = () => {} // clicks only hit buildings
     this.root.add(ground)
 
-    let buildings: THREE.InstancedMesh | null = null
-    const list = this.city.buildingsByChunk.get(key)
-    if (list && list.length > 0) {
-      buildings = new THREE.InstancedMesh(this.boxGeometry, this.buildingMaterial, list.length)
-      const m = new THREE.Matrix4()
-      const q = new THREE.Quaternion()
-      list.forEach((b, i) => {
-        const { position, scale } = buildingTransform(b)
-        m.compose(new THREE.Vector3(...position), q, new THREE.Vector3(...scale))
-        buildings!.setMatrixAt(i, m)
-        buildings!.setColorAt(i, this.colorOf(b.id, styleOf(b).color))
-      })
-      buildings.userData.buildingIds = list.map((b) => b.id)
-      buildings.computeBoundingSphere()
-      this.root.add(buildings)
+    const entry: ActiveChunk = { ground, buildings: null }
+    this.syncBuildings(key, entry)
+    this.active.set(key, entry)
+  }
+
+  private syncBuildings(key: ChunkKey, entry: ActiveChunk): void {
+    const list: Building[] = this.city.buildingsByChunk.get(key) ?? []
+    let mesh = entry.buildings
+    if (mesh && (list.length === 0 || mesh.instanceMatrix.count < list.length)) {
+      this.root.remove(mesh)
+      mesh.dispose() // shared geometry/material stay alive
+      mesh = entry.buildings = null
     }
-    this.active.set(key, { ground, buildings })
+    if (list.length === 0) return
+    if (!mesh) {
+      mesh = new THREE.InstancedMesh(this.boxGeometry, this.buildingMaterial, list.length)
+      this.root.add(mesh)
+      entry.buildings = mesh
+    }
+    mesh.count = list.length
+    const m = new THREE.Matrix4()
+    const q = new THREE.Quaternion()
+    list.forEach((b, i) => {
+      const { position, scale } = buildingTransform(b)
+      m.compose(new THREE.Vector3(...position), q, new THREE.Vector3(...scale))
+      mesh.setMatrixAt(i, m)
+      mesh.setColorAt(i, this.colorOf(b.id, styleOf(b).color))
+    })
+    mesh.instanceMatrix.needsUpdate = true
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+    mesh.userData.buildingIds = list.map((b) => b.id)
+    mesh.computeBoundingSphere()
   }
 
   private deactivate(key: ChunkKey): void {

@@ -37,7 +37,8 @@ describe('AC2 CitizenDTO keys', () => {
   it('match backend CitizenRead fields', () => {
     const block = citySchema.split('class CitizenRead')[1].split(/^class /m)[0]
     const fields = [...block.matchAll(/^ {4}(\w+):/gm)].map((m) => m[1]).filter((f) => f !== 'model_config')
-    expect(new Set(Object.keys(CITIZEN_DTO_KEYS))).toEqual(new Set(fields))
+    // CitizenDTO = the render subset; CitizenReadDTO (api/types.ts) adds movement + employment
+    expect(new Set([...Object.keys(CITIZEN_DTO_KEYS), 'movement', 'employment'])).toEqual(new Set(fields))
   })
 })
 

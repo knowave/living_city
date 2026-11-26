@@ -60,6 +60,25 @@ export function toBuilding(dto: BuildingDTO, onUnknown: () => void): Building {
   }
 }
 
+export function toBuildingIndex(
+  dtos: readonly BuildingDTO[],
+  onUnknown: () => void,
+): Pick<CityMap, 'buildingById' | 'buildingsByChunk'> {
+  const buildingById = new Map<string, Building>()
+  const buildingsByChunk = new Map<ChunkKey, Building[]>()
+  for (const dto of dtos) {
+    if (buildingById.has(dto.id)) continue // dedupe: keep first
+    const b = toBuilding(dto, onUnknown)
+    buildingById.set(b.id, b)
+    const { chunkX, chunkY } = worldToChunk(b.tileX, b.tileY)
+    const key = chunkKey(chunkX, chunkY)
+    const list = buildingsByChunk.get(key)
+    if (list) list.push(b)
+    else buildingsByChunk.set(key, [b])
+  }
+  return { buildingById, buildingsByChunk }
+}
+
 export function toCityMap(
   input: { chunks: ChunkDTO[]; buildings: BuildingDTO[] },
   warn: (msg: string) => void = console.warn,
@@ -73,18 +92,7 @@ export function toCityMap(
       toChunk(dto, (n) => (unknownTiles += n)),
     )
   }
-  const buildingById = new Map<string, Building>()
-  const buildingsByChunk = new Map<ChunkKey, Building[]>()
-  for (const dto of input.buildings) {
-    if (buildingById.has(dto.id)) continue // dedupe: keep first
-    const b = toBuilding(dto, () => unknownTypes++)
-    buildingById.set(b.id, b)
-    const { chunkX, chunkY } = worldToChunk(b.tileX, b.tileY)
-    const key = chunkKey(chunkX, chunkY)
-    const list = buildingsByChunk.get(key)
-    if (list) list.push(b)
-    else buildingsByChunk.set(key, [b])
-  }
+  const { buildingById, buildingsByChunk } = toBuildingIndex(input.buildings, () => unknownTypes++)
   if (unknownTiles > 0) warn(`map: ${unknownTiles} unknown tile value(s) replaced with defaults`)
   if (unknownTypes > 0) warn(`map: ${unknownTypes} building(s) with unknown type`)
   const worldId = input.chunks[0]?.world_id ?? input.buildings[0]?.world_id ?? ''

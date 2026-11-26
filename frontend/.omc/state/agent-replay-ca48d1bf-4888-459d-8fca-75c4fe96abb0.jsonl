@@ -1,0 +1,38 @@
+{"t":0,"agent":"system","event":"keyword_detected","keyword":"deep-interview"}
+{"t":0,"agent":"system","event":"skill_invoked","skill_name":"oh-my-claudecode:team"}
+{"t":0,"agent":"ap4-doc","agent_type":"p4-docs","event":"agent_start","parent_mode":"team"}
+{"t":0,"agent":"ap4-doc","agent_type":"p4-docs","event":"agent_stop","success":true,"duration_ms":45309}
+{"t":0,"agent":"a3b210a","agent_type":"untracked-native-fork","event":"agent_stop","success":true,"synthetic":true,"telemetry_status":"unmatched_stop","reason":"SubagentStop arrived without a matching SubagentStart; native Agent/Task start telemetry was not observed."}
+{"t":0,"agent":"adf5cd5","agent_type":"untracked-native-fork","event":"agent_stop","success":true,"synthetic":true,"telemetry_status":"unmatched_stop","reason":"SubagentStop arrived without a matching SubagentStart; native Agent/Task start telemetry was not observed."}
+{"t":0,"agent":"a51c546","agent_type":"untracked-native-fork","event":"agent_stop","success":true,"synthetic":true,"telemetry_status":"unmatched_stop","reason":"SubagentStop arrived without a matching SubagentStart; native Agent/Task start telemetry was not observed."}
+{"t":0,"agent":"ap4-w1-","agent_type":"p4-w1-data","event":"agent_start","parent_mode":"team"}
+{"t":0,"agent":"a9fd47f","agent_type":"p4-w1-data","event":"agent_stop","success":true,"duration_ms":187371}
+{"t":0,"agent":"ap4-w1-","agent_type":"p4-w1-data","event":"agent_stop","success":true,"duration_ms":380414}
+{"t":0,"agent":"ap4-w2-","agent_type":"p4-w2-chunks","event":"agent_start","parent_mode":"team"}
+{"t":0,"agent":"ap4-w4-","agent_type":"p4-w4-ui","event":"agent_start","parent_mode":"team"}
+{"t":0,"agent":"ap4-w3-","agent_type":"p4-w3-citizens","event":"agent_start","parent_mode":"team"}
+{"t":0,"agent":"ap4-w1-","agent_type":"p4-w1-data","event":"agent_start","parent_mode":"team"}
+{"t":0,"agent":"ap4-w1-","agent_type":"p4-w1-data","event":"agent_stop","success":true,"duration_ms":3411}
+{"t":0,"agent":"ap4-w4-","agent_type":"p4-w4-ui","event":"agent_stop","success":true,"duration_ms":110993}
+{"t":0,"agent":"ap4-w4-","agent_type":"p4-w4-ui","event":"agent_start","parent_mode":"team"}
+{"t":0,"agent":"ap4-w4-","agent_type":"p4-w4-ui","event":"agent_stop","success":true,"duration_ms":1234}
+{"t":0,"agent":"ap4-w2-","agent_type":"p4-w2-chunks","event":"agent_stop","success":true,"duration_ms":122563}
+{"t":0,"agent":"ap4-w3-","agent_type":"p4-w3-citizens","event":"agent_stop","success":true,"duration_ms":124538}
+{"t":0,"agent":"ap4-w4-","agent_type":"p4-w4-ui","event":"agent_start","parent_mode":"team"}
+{"t":0,"agent":"ap4-w2-","agent_type":"p4-w2-chunks","event":"agent_start","parent_mode":"team"}
+{"t":0,"agent":"ap4-w3-","agent_type":"p4-w3-citizens","event":"agent_start","parent_mode":"team"}
+{"t":0,"agent":"ap4-w2-","agent_type":"p4-w2-chunks","event":"agent_stop","success":true,"duration_ms":2379}
+{"t":0,"agent":"ap4-w3-","agent_type":"p4-w3-citizens","event":"agent_stop","success":true,"duration_ms":2356}
+{"t":0,"agent":"ap4-w4-","agent_type":"p4-w4-ui","event":"agent_stop","success":true,"duration_ms":33909}
+{"t":0,"agent":"ap4-w4-","agent_type":"p4-w4-ui","event":"agent_start","parent_mode":"team"}
+{"t":0,"agent":"ap4-w4-","agent_type":"p4-w4-ui","event":"agent_stop","success":true,"duration_ms":32253}
+{"t":0,"agent":"ap4-w5-","agent_type":"p4-w5-verify","event":"agent_start","parent_mode":"team"}
+{"t":0,"agent":"ap4-w4-","agent_type":"p4-w4-ui","event":"agent_start","parent_mode":"team"}
+{"t":0,"agent":"ap4-w4-","agent_type":"p4-w4-ui","event":"agent_stop","success":true,"duration_ms":2457}
+{"t":0,"agent":"a725892","agent_type":"p4-w5-verify","event":"agent_stop","success":true,"duration_ms":189902}
+{"t":0,"agent":"ap4-w5-","agent_type":"p4-w5-verify","event":"agent_stop","success":true,"duration_ms":1029857}
+{"t":0,"agent":"ap4-w5-","agent_type":"p4-w5-verify","event":"agent_start","parent_mode":"team"}
+{"t":0,"agent":"ap4-w5-","agent_type":"p4-w5-verify","event":"agent_stop","success":true,"duration_ms":14533}
+{"t":0,"agent":"ap4-w5-","agent_type":"p4-w5-verify","event":"agent_start","parent_mode":"team"}
+{"t":0,"agent":"ap4-w5-","agent_type":"p4-w5-verify","event":"agent_stop","success":true,"duration_ms":2824}
+{"t":0,"agent":"ad65eff","agent_type":"untracked-native-fork","event":"agent_stop","success":true,"synthetic":true,"telemetry_status":"unmatched_stop","reason":"SubagentStop arrived without a matching SubagentStart; native Agent/Task start telemetry was not observed."}

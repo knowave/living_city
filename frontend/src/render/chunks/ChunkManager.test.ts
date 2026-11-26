@@ -143,3 +143,28 @@ describe('ChunkManager', () => {
     expect(c.getHexString()).toBe(new THREE.Color('#9b8bd1').getHexString())
   })
 })
+
+describe('ChunkManager REST hooks', () => {
+  it('setBuildings reuses the InstancedMesh and refresh activates late chunks', () => {
+    const { city, root, mgr } = setup([bld('a', 1, 1), bld('b', 5, 5)])
+    mgr.sync(sets(['0,0']))
+    mgr.update()
+    const inst = root.children[1] as THREE.InstancedMesh
+    mgr.setBuildings(toCityMap({ chunks: [], buildings: [bld('a', 9, 9, 3)] }, () => {}))
+    expect(root.children[1]).toBe(inst)
+    expect(inst.count).toBe(1)
+    expect(mgr.buildingIdAt(inst, 0)).toBe('a')
+    const mat = new THREE.Matrix4()
+    inst.getMatrixAt(0, mat)
+    expect(mat.elements[0]).toBe(3) // width scale from backend tile data
+    mgr.setBuildings({ buildingById: new Map(), buildingsByChunk: new Map() })
+    expect(root.children.length).toBe(1)
+
+    const late = chunkKey(9, 9)
+    mgr.sync(sets([late]))
+    expect(mgr.pendingCount).toBe(0)
+    city.chunks.set(late, city.chunks.get('0,0')!)
+    mgr.refresh()
+    expect(mgr.pendingCount).toBe(1)
+  })
+})

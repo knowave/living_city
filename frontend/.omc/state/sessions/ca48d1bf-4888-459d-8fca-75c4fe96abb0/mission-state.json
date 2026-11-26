@@ -1,0 +1,127 @@
+{
+  "updatedAt": "2026-11-26T00:45:59.316Z",
+  "missions": [
+    {
+      "id": "session:ca48d1bf-4888-459d-8fca-75c4fe96abb0:team",
+      "source": "session",
+      "name": "team",
+      "objective": "Session mission",
+      "createdAt": "2026-11-25T09:18:58.987Z",
+      "updatedAt": "2026-11-26T00:45:59.316Z",
+      "status": "done",
+      "workerCount": 6,
+      "taskCounts": {
+        "total": 6,
+        "pending": 0,
+        "blocked": 0,
+        "inProgress": 0,
+        "completed": 6,
+        "failed": 0
+      },
+      "agents": [
+        {
+          "name": "p4-docs:ap4-doc",
+          "role": "p4-docs",
+          "ownership": "ap4-docs-78f9d0dfa2dd175e",
+          "status": "done",
+          "currentStep": null,
+          "latestUpdate": "completed",
+          "completedSummary": null,
+          "updatedAt": "2026-11-26T00:45:59.316Z"
+        },
+        {
+          "name": "p4-w1-data:ap4-w1-",
+          "role": "p4-w1-data",
+          "ownership": "ap4-w1-data-31ee66a16a67e1ea",
+          "status": "done",
+          "currentStep": null,
+          "latestUpdate": "completed",
+          "completedSummary": null,
+          "updatedAt": "2026-11-26T00:21:33.528Z"
+        },
+        {
+          "name": "p4-w2-chunks:ap4-w2-",
+          "role": "p4-w2-chunks",
+          "ownership": "ap4-w2-chunks-73d280338cdf1ebb",
+          "status": "done",
+          "currentStep": null,
+          "latestUpdate": "completed",
+          "completedSummary": null,
+          "updatedAt": "2026-11-26T00:23:45.598Z"
+        },
+        {
+          "name": "p4-w4-ui:ap4-w4-",
+          "role": "p4-w4-ui",
+          "ownership": "ap4-w4-ui-4dece5f9767a2616",
+          "status": "done",
+          "currentStep": null,
+          "latestUpdate": "completed",
+          "completedSummary": null,
+          "updatedAt": "2026-11-26T00:24:56.872Z"
+        },
+        {
+          "name": "p4-w3-citizens:ap4-w3-",
+          "role": "p4-w3-citizens",
+          "ownership": "ap4-w3-citizens-008e24be2bb3ad93",
+          "status": "done",
+          "currentStep": null,
+          "latestUpdate": "completed",
+          "completedSummary": null,
+          "updatedAt": "2026-11-26T00:23:45.627Z"
+        },
+        {
+          "name": "p4-w5-verify:ap4-w5-",
+          "role": "p4-w5-verify",
+          "ownership": "ap4-w5-verify-f688b4c162b3f58e",
+          "status": "done",
+          "currentStep": null,
+          "latestUpdate": "completed",
+          "completedSummary": null,
+          "updatedAt": "2026-11-26T00:42:33.150Z"
+        }
+      ],
+      "timeline": [
+        {
+          "id": "session-start:ap4-w5-verify-f688b4c162b3f58e:2026-11-26T00:42:08.665Z",
+          "at": "2026-11-26T00:42:08.665Z",
+          "kind": "update",
+          "agent": "p4-w5-verify:ap4-w5-",
+          "detail": "started p4-w5-verify:ap4-w5-",
+          "sourceKey": "session-start:ap4-w5-verify-f688b4c162b3f58e"
+        },
+        {
+          "id": "session-stop:ap4-w5-verify-f688b4c162b3f58e:2026-11-26T00:42:23.198Z",
+          "at": "2026-11-26T00:42:23.198Z",
+          "kind": "completion",
+          "agent": "p4-w5-verify:ap4-w5-",
+          "detail": "completed",
+          "sourceKey": "session-stop:ap4-w5-verify-f688b4c162b3f58e"
+        },
+        {
+          "id": "session-start:ap4-w5-verify-f688b4c162b3f58e:2026-11-26T00:42:30.326Z",
+          "at": "2026-11-26T00:42:30.326Z",
+          "kind": "update",
+          "agent": "p4-w5-verify:ap4-w5-",
+          "detail": "started p4-w5-verify:ap4-w5-",
+          "sourceKey": "session-start:ap4-w5-verify-f688b4c162b3f58e"
+        },
+        {
+          "id": "session-stop:ap4-w5-verify-f688b4c162b3f58e:2026-11-26T00:42:33.150Z",
+          "at": "2026-11-26T00:42:33.150Z",
+          "kind": "completion",
+          "agent": "p4-w5-verify:ap4-w5-",
+          "detail": "completed",
+          "sourceKey": "session-stop:ap4-w5-verify-f688b4c162b3f58e"
+        },
+        {
+          "id": "session-stop:ad65eff5798f8d09b:2026-11-26T00:45:59.316Z",
+          "at": "2026-11-26T00:45:59.316Z",
+          "kind": "completion",
+          "agent": "p4-docs:ap4-doc",
+          "detail": "completed",
+          "sourceKey": "session-stop:ad65eff5798f8d09b"
+        }
+      ]
+    }
+  ]
+}

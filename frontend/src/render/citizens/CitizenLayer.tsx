@@ -2,7 +2,7 @@ import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import type { ChunkSets } from '../chunks/visibility'
-import { DEFAULT_SEED } from '../map/generator'
+import type { WorldSnapshot } from '../../api/snapshot'
 import type { CityMap } from '../map/types'
 import { useRenderCount } from '../perf/renderCount'
 import { CitizenInstanceManager } from './CitizenInstanceManager'
@@ -18,7 +18,8 @@ export interface CitizenLayerApi {
 
 export interface CitizenLayerProps {
   city: CityMap
-  count: number // 0 | 100 | 500 | 1000
+  count: number // mock mode only: 0 | 100 | 500 | 1000
+  snapshot?: WorldSnapshot | null // REST mode when defined (null = not loaded yet); mock mode when undefined
   speed: Speed
   setsRef: { current: ChunkSets | null }
   selectedCitizenId: string | null
@@ -27,8 +28,9 @@ export interface CitizenLayerProps {
 }
 
 const WINDOW = 60
+const REST_CAPACITY = 1024 // fixed so a refetch never recreates the InstancedMesh; surplus citizens are not drawn
 
-export function CitizenLayer({ city, count, speed, setsRef, selectedCitizenId, onSelectCitizen, apiRef }: CitizenLayerProps) {
+export function CitizenLayer({ city, count, snapshot, speed, setsRef, selectedCitizenId, onSelectCitizen, apiRef }: CitizenLayerProps) {
   useRenderCount('CitizenLayer')
   const groupRef = useRef<THREE.Group>(null)
   const managerRef = useRef<CitizenInstanceManager | null>(null)
@@ -53,22 +55,43 @@ export function CitizenLayer({ city, count, speed, setsRef, selectedCitizenId, o
     }
   }, [apiRef])
 
+  const rest = snapshot !== undefined
+
   useEffect(() => {
     const api = apiRef.current
-    const system = new CitizenSystem(city, DEFAULT_SEED, count, performance.now(), speedRef.current)
-    const manager = new CitizenInstanceManager(count)
+    const manager = new CitizenInstanceManager(rest ? REST_CAPACITY : count)
     groupRef.current!.add(manager.mesh)
     managerRef.current = manager
-    api.system = system
     api.mesh = manager.mesh
     api.resetCpu()
     return () => {
       manager.dispose()
       managerRef.current = null
-      api.system = null
       api.mesh = null
     }
-  }, [city, count, apiRef])
+  }, [rest ? 0 : count, rest, apiRef]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    const api = apiRef.current
+    let live = true
+    if (rest) {
+      api.system = new CitizenSystem(city)
+    } else {
+      // mock code stays out of the REST bundle graph
+      void import('./mock/mockCitizenSystem').then(({ createMockCitizenSystem }) => {
+        if (live) api.system = createMockCitizenSystem(city, count, performance.now(), speedRef.current)
+      })
+    }
+    return () => {
+      live = false
+      api.system = null
+    }
+  }, [city, rest ? 0 : count, rest, apiRef]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // refetch: swap citizen data in place; manager / mesh / system are kept
+  useEffect(() => {
+    if (snapshot) apiRef.current.system?.replaceSnapshot(snapshot)
+  }, [snapshot, city, apiRef])
 
   useEffect(() => {
     apiRef.current.system?.setSpeed(speed, performance.now())

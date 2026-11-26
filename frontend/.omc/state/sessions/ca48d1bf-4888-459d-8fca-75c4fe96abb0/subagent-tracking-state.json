@@ -1,0 +1,106 @@
+{
+  "agents": [
+    {
+      "agent_id": "ap4-docs-78f9d0dfa2dd175e",
+      "agent_type": "p4-docs",
+      "started_at": "2026-11-25T09:18:58.987Z",
+      "parent_mode": "team",
+      "status": "completed",
+      "completed_at": "2026-11-25T09:19:44.296Z",
+      "duration_ms": 45309
+    },
+    {
+      "agent_id": "a3b210a2ad9daea58",
+      "agent_type": "untracked-native-fork",
+      "started_at": "2026-11-25T09:22:56.579Z",
+      "parent_mode": "team",
+      "status": "completed",
+      "completed_at": "2026-11-25T09:22:56.579Z",
+      "synthetic": true,
+      "telemetry_status": "unmatched_stop",
+      "telemetry_note": "SubagentStop arrived without a matching SubagentStart; native Agent/Task start telemetry was not observed."
+    },
+    {
+      "agent_id": "adf5cd51cd4508246",
+      "agent_type": "untracked-native-fork",
+      "started_at": "2026-11-25T09:36:17.468Z",
+      "parent_mode": "team",
+      "status": "completed",
+      "completed_at": "2026-11-25T09:36:17.468Z",
+      "synthetic": true,
+      "telemetry_status": "unmatched_stop",
+      "telemetry_note": "SubagentStop arrived without a matching SubagentStart; native Agent/Task start telemetry was not observed."
+    },
+    {
+      "agent_id": "a51c546b4a8241142",
+      "agent_type": "untracked-native-fork",
+      "started_at": "2026-11-25T09:37:26.552Z",
+      "parent_mode": "team",
+      "status": "completed",
+      "completed_at": "2026-11-25T09:37:26.552Z",
+      "synthetic": true,
+      "telemetry_status": "unmatched_stop",
+      "telemetry_note": "SubagentStop arrived without a matching SubagentStart; native Agent/Task start telemetry was not observed."
+    },
+    {
+      "agent_id": "ap4-w1-data-31ee66a16a67e1ea",
+      "agent_type": "p4-w1-data",
+      "started_at": "2026-11-26T00:21:30.117Z",
+      "parent_mode": "team",
+      "status": "completed",
+      "completed_at": "2026-11-26T00:21:33.528Z",
+      "duration_ms": 3411
+    },
+    {
+      "agent_id": "ap4-w2-chunks-73d280338cdf1ebb",
+      "agent_type": "p4-w2-chunks",
+      "started_at": "2026-11-26T00:23:43.219Z",
+      "parent_mode": "team",
+      "status": "completed",
+      "completed_at": "2026-11-26T00:23:45.598Z",
+      "duration_ms": 2379
+    },
+    {
+      "agent_id": "ap4-w4-ui-4dece5f9767a2616",
+      "agent_type": "p4-w4-ui",
+      "started_at": "2026-11-26T00:24:54.415Z",
+      "parent_mode": "team",
+      "status": "completed",
+      "completed_at": "2026-11-26T00:24:56.872Z",
+      "duration_ms": 2457
+    },
+    {
+      "agent_id": "ap4-w3-citizens-008e24be2bb3ad93",
+      "agent_type": "p4-w3-citizens",
+      "started_at": "2026-11-26T00:23:43.271Z",
+      "parent_mode": "team",
+      "status": "completed",
+      "completed_at": "2026-11-26T00:23:45.627Z",
+      "duration_ms": 2356
+    },
+    {
+      "agent_id": "ap4-w5-verify-f688b4c162b3f58e",
+      "agent_type": "p4-w5-verify",
+      "started_at": "2026-11-26T00:42:30.326Z",
+      "parent_mode": "team",
+      "status": "completed",
+      "completed_at": "2026-11-26T00:42:33.150Z",
+      "duration_ms": 2824
+    },
+    {
+      "agent_id": "ad65eff5798f8d09b",
+      "agent_type": "untracked-native-fork",
+      "started_at": "2026-11-26T00:45:59.316Z",
+      "parent_mode": "team",
+      "status": "completed",
+      "completed_at": "2026-11-26T00:45:59.316Z",
+      "synthetic": true,
+      "telemetry_status": "unmatched_stop",
+      "telemetry_note": "SubagentStop arrived without a matching SubagentStart; native Agent/Task start telemetry was not observed."
+    }
+  ],
+  "total_spawned": 12,
+  "total_completed": 21,
+  "total_failed": 0,
+  "last_updated": "2026-11-26T00:45:59.319Z"
+}

@@ -2,9 +2,33 @@
   "version": 1,
   "entries": {
     "79a93d4a2f8f50b95f852280616242fee1855dc99a3c75211917f55e72e95fae": {
-      "last_emitted_at_ms": 1794382604018,
+      "last_emitted_at_ms": 1795653676229,
       "message": "Use parallel execution for independent tasks. Use run_in_background for long operations (npm install, builds, tests)."
+    },
+    "445ed27a3872b681d98190bae61ccb84954e1bc4e140df5370be958dee776b3a": {
+      "last_emitted_at_ms": 1795652998143,
+      "message": "Verify changes work after editing. Test functionality before marking complete."
+    },
+    "6fcbcdbe5e9106a97dfd0d90e1f216ae03c3a032df0dcbe7588aa5b97cc33419": {
+      "last_emitted_at_ms": 1795652693562,
+      "message": "Spawning agent: oh-my-claudecode:test-engineer (sonnet) | Task: W5 real-backend verification"
+    },
+    "e54fe2dd3e151ab8a3c181c7493f9732f1b5c891d1d4ad2eef13bf6c49fef2d0": {
+      "last_emitted_at_ms": 1795652476261,
+      "message": "Spawning agent: oh-my-claudecode:executor (sonnet) | Task: W4 UI and scene REST"
+    },
+    "03b72a3eaf4edd4763776e1b72e56f8d240a7d027129ae22cf1ee8e545042e60": {
+      "last_emitted_at_ms": 1795652466370,
+      "message": "Spawning agent: oh-my-claudecode:executor (sonnet) | Task: W3 citizens REST"
+    },
+    "0e440e7f4e0befd67779ad14217bb5c92164c121f08d23fa391461980bfdfc06": {
+      "last_emitted_at_ms": 1795652457151,
+      "message": "Spawning agent: oh-my-claudecode:executor (sonnet) | Task: W2 map/chunks REST"
+    },
+    "4395188060a53e46bf0c4ea3c2e289b6231bf850d22ed35ca116bf002d00ddde": {
+      "last_emitted_at_ms": 1795652075815,
+      "message": "Spawning agent: oh-my-claudecode:executor (opus) | Task: W1 REST data layer"
     }
   },
-  "updated_at": "2026-11-11T07:36:44.018Z"
+  "updated_at": "2026-11-26T00:41:16.229Z"
 }
