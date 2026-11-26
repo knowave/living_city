@@ -1,0 +1,11 @@
+{
+  "active": true,
+  "started_at": "2026-11-25T08:11:15.894Z",
+  "original_prompt": "/autopilot \n\n20회 말고 5회로 줄이자. 20회까지는 필요가 없을 거 같아.\nsonnet 서브 에이전트에게 맡겨서 최종 보고 해줘",
+  "session_id": "fd1d273f-362e-4e06-9897-04366f7acba4",
+  "project_path": "/Users/ian/private/living_city/backend",
+  "reinforcement_count": 1,
+  "awaiting_confirmation": true,
+  "awaiting_confirmation_set_at": "2026-11-25T08:11:15.894Z",
+  "last_checked_at": "2026-11-25T08:27:16.805Z"
+}

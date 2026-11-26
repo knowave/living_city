@@ -73,6 +73,8 @@ Python 엔진은 이동 목적과 논리적 도착 시점을 결정한다.
 
 렌더링 프레임 속도와 시뮬레이션 Tick은 서로 독립적으로 동작한다.
 
+실제 데이터는 REST(`/view` 스냅샷)에서 온다. Phase 3의 Mock Tick(1 Tick = 10초)은 Mock 모드 전용이다. 실제 Runner는 `RUNNER_TICK_INTERVAL_MS`(1000 ms)마다 `speed` Tick을 진행하지만, frontend REST 모드는 이를 흉내 내지 않고 `as_of_tick` 시점을 그대로 표시한다([phase-07](../05-phases/phase-07-frontend-rest-integration.md)).
+
 ### 논리 상태와 렌더 상태 분리
 
 - 논리 상태(`Citizen`, `MovementEvent`)에는 좌표를 두지 않는다. 좌표는 (이동 이벤트, 현재 Tick, 경로)에서 프레임마다 계산한다.

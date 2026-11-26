@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-25T07:40:32.393Z",
+  "updatedAt": "2026-11-25T09:36:57.004Z",
   "missions": [
     {
       "id": "session:fd1d273f-362e-4e06-9897-04366f7acba4:none",
@@ -7,15 +7,15 @@
       "name": "none",
       "objective": "Session mission",
       "createdAt": "2026-11-11T08:08:06.468Z",
-      "updatedAt": "2026-11-25T07:40:32.393Z",
+      "updatedAt": "2026-11-25T09:36:57.004Z",
       "status": "done",
-      "workerCount": 17,
+      "workerCount": 18,
       "taskCounts": {
-        "total": 17,
+        "total": 18,
         "pending": 0,
         "blocked": 0,
         "inProgress": 0,
-        "completed": 17,
+        "completed": 18,
         "failed": 0
       },
       "agents": [
@@ -27,7 +27,7 @@
           "currentStep": null,
           "latestUpdate": "completed",
           "completedSummary": null,
-          "updatedAt": "2026-11-25T07:40:32.393Z"
+          "updatedAt": "2026-11-25T09:36:57.004Z"
         },
         {
           "name": "models-worker:amodels",
@@ -188,56 +188,74 @@
           "latestUpdate": "completed",
           "completedSummary": null,
           "updatedAt": "2026-11-25T07:35:07.724Z"
+        },
+        {
+          "name": "test-engineer:a0a03bc",
+          "role": "test-engineer",
+          "ownership": "a0a03bc042a5ac799",
+          "status": "done",
+          "currentStep": null,
+          "latestUpdate": "completed",
+          "completedSummary": null,
+          "updatedAt": "2026-11-25T08:27:13.793Z"
         }
       ],
       "timeline": [
         {
-          "id": "session-stop:a723a7ab53206be2f:2026-11-25T07:23:23.115Z",
-          "at": "2026-11-25T07:23:23.115Z",
+          "id": "session-start:a0a03bc042a5ac799:2026-11-25T08:11:26.216Z",
+          "at": "2026-11-25T08:11:26.216Z",
+          "kind": "update",
+          "agent": "test-engineer:a0a03bc",
+          "detail": "started test-engineer:a0a03bc",
+          "sourceKey": "session-start:a0a03bc042a5ac799"
+        },
+        {
+          "id": "session-stop:a0a03bc042a5ac799:2026-11-25T08:27:05.934Z",
+          "at": "2026-11-25T08:27:05.934Z",
+          "kind": "completion",
+          "agent": "test-engineer:a0a03bc",
+          "detail": "completed",
+          "sourceKey": "session-stop:a0a03bc042a5ac799"
+        },
+        {
+          "id": "session-start:a0a03bc042a5ac799:2026-11-25T08:27:11.267Z",
+          "at": "2026-11-25T08:27:11.267Z",
+          "kind": "update",
+          "agent": "test-engineer:a0a03bc",
+          "detail": "started test-engineer:a0a03bc",
+          "sourceKey": "session-start:a0a03bc042a5ac799"
+        },
+        {
+          "id": "session-stop:a0a03bc042a5ac799:2026-11-25T08:27:13.793Z",
+          "at": "2026-11-25T08:27:13.793Z",
+          "kind": "completion",
+          "agent": "test-engineer:a0a03bc",
+          "detail": "completed",
+          "sourceKey": "session-stop:a0a03bc042a5ac799"
+        },
+        {
+          "id": "session-stop:a75de46fa8b533f10:2026-11-25T08:30:38.140Z",
+          "at": "2026-11-25T08:30:38.140Z",
           "kind": "completion",
           "agent": "docs-worker:adocs-w",
           "detail": "completed",
-          "sourceKey": "session-stop:a723a7ab53206be2f"
+          "sourceKey": "session-stop:a75de46fa8b533f10"
         },
         {
-          "id": "session-start:asse-tester-c426f654eb97a81b:2026-11-25T07:24:05.261Z",
-          "at": "2026-11-25T07:24:05.261Z",
-          "kind": "update",
-          "agent": "sse-tester:asse-te",
-          "detail": "started sse-tester:asse-te",
-          "sourceKey": "session-start:asse-tester-c426f654eb97a81b"
-        },
-        {
-          "id": "session-start:a2680400adf56fe5a:2026-11-25T07:24:21.808Z",
-          "at": "2026-11-25T07:24:21.808Z",
-          "kind": "update",
-          "agent": "test-engineer:a268040",
-          "detail": "started test-engineer:a268040",
-          "sourceKey": "session-start:a2680400adf56fe5a"
-        },
-        {
-          "id": "session-stop:asse-tester-c426f654eb97a81b:2026-11-25T07:24:26.678Z",
-          "at": "2026-11-25T07:24:26.678Z",
-          "kind": "completion",
-          "agent": "sse-tester:asse-te",
-          "detail": "completed",
-          "sourceKey": "session-stop:asse-tester-c426f654eb97a81b"
-        },
-        {
-          "id": "session-stop:a2680400adf56fe5a:2026-11-25T07:35:07.724Z",
-          "at": "2026-11-25T07:35:07.724Z",
-          "kind": "completion",
-          "agent": "test-engineer:a268040",
-          "detail": "completed",
-          "sourceKey": "session-stop:a2680400adf56fe5a"
-        },
-        {
-          "id": "session-stop:ae8b15d5958a7556e:2026-11-25T07:40:32.393Z",
-          "at": "2026-11-25T07:40:32.393Z",
+          "id": "session-stop:aaa786243bc92d279:2026-11-25T09:22:31.304Z",
+          "at": "2026-11-25T09:22:31.304Z",
           "kind": "completion",
           "agent": "docs-worker:adocs-w",
           "detail": "completed",
-          "sourceKey": "session-stop:ae8b15d5958a7556e"
+          "sourceKey": "session-stop:aaa786243bc92d279"
+        },
+        {
+          "id": "session-stop:a93249a4b33e443c9:2026-11-25T09:36:57.004Z",
+          "at": "2026-11-25T09:36:57.004Z",
+          "kind": "completion",
+          "agent": "docs-worker:adocs-w",
+          "detail": "completed",
+          "sourceKey": "session-stop:a93249a4b33e443c9"
         }
       ]
     }

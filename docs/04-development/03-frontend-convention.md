@@ -27,7 +27,10 @@
 - `src/App.tsx`, `src/main.tsx`(StrictMode, QueryClientProvider 설정), `src/index.css`
 - `src/render/`: 3D 렌더링 모듈 루트. `city-map/`(지형, 도로), `buildings/`, `camera/`를 두고 `citizens/`(Phase 3, 시민 렌더링·이동), `animation/`은 이후 추가한다. (README 디렉터리 구조)
 - 시민처럼 프레임마다 바뀌는 상태(위치, 방향)는 React state가 아니라 컴포넌트 밖 typed array에 두고 `useFrame`에서 갱신한다. 패널의 휘발 값은 ref/`textContent`로 갱신하며, 선택 변경 외에는 React를 다시 렌더링하지 않는다.
-- `src/stores/`, `src/api/`: 빈 폴더 (`.gitkeep`만 있음)
+- `src/stores/`: 빈 폴더 (`.gitkeep`만 있음)
+- `src/api/`: REST 계층. 구성은 API client(base URL, 오류 처리, abort), DTO 타입, 런타임 타입 가드다. 응답은 가드를 통과한 값만 쓰고, 실패하면 명확한 오류를 내되 렌더 자원은 해체하지 않는다. DTO 키는 backend와 같은 snake_case이며 새 검증 라이브러리는 추가하지 않는다. (Phase 7 계획, [phase-07](../05-phases/phase-07-frontend-rest-integration.md))
+- 데이터 소스 계층: `DataSource` 인터페이스를 Mock과 REST로 구현하고 `?source=mock`으로 고른다. REST 구현은 mock 생성기·Mock 엔진을 import하지 않는다. 세계 ID는 `?world=` > `VITE_WORLD_ID`, API 기본 주소는 `VITE_API_BASE_URL`(기본 `/api/v1`)이다.
+- Snapshot과 Live 분리: `WorldSnapshot`은 `/view` 1회 응답(`as_of_tick`, `event_cursor`)의 불변 결과이고, `LiveState`는 별도 계층(Phase 7은 no-op, 다음 phase에서 SSE가 채움)이다. 서로 다른 `as_of_tick`의 응답을 한 상태로 섞어 보여주지 않는다.
 - `src/map/`, `public/maps/`는 제거했다 (타일 맵 파일 포맷을 쓰지 않는다). `public/favicon.svg`
 
 ## 미정

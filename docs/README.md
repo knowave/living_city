@@ -46,6 +46,7 @@
 - [phase-04-simulation-engine](05-phases/phase-04-simulation-engine.md): 도메인·엔진 인터페이스, 시뮬레이션 엔진
 - [phase-05-economic-system](05-phases/phase-05-economic-system.md): 경제 시스템
 - [phase-06-simulation-engine-v1](05-phases/phase-06-simulation-engine-v1.md): 시뮬레이션 엔진 v1 (Pure Python, 시민·기업·정부 경제 상호작용, 결정적 실행)
+- [phase-07-frontend-rest-integration](05-phases/phase-07-frontend-rest-integration.md): Frontend REST 연동 (Snapshot/Live 분리, DataSource Mock|REST, `/view` 스냅샷 표시)
 
 ## 원본 README 섹션 → 문서 대응표
 
@@ -84,5 +85,6 @@
 | [phase-04-simulation-engine](05-phases/phase-04-simulation-engine.md) | Phase 1 도메인·엔진 인터페이스, Phase 3 전체 |
 | [phase-05-economic-system](05-phases/phase-05-economic-system.md) | Phase 4 전체 |
 | [phase-06-simulation-engine-v1](05-phases/phase-06-simulation-engine-v1.md) | 원본 없음 (엔진 v1 설계 인터뷰 스펙) |
+| [phase-07-frontend-rest-integration](05-phases/phase-07-frontend-rest-integration.md) | 원본 없음 (frontend REST 연동 인터뷰 스펙, 원본 Phase 5의 REST 조회 부분) |
 
 위 5개에 들어가지 않는 Phase 5(REST/SSE), Phase 6의 나머지 항목, Phase 7은 [04-roadmap](01-product/04-roadmap.md)에 "향후 phase"로 표시한다.

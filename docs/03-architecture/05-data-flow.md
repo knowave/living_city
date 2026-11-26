@@ -29,11 +29,11 @@ Python 엔진은 이동 목적과 논리적 도착 시점을 결정한다.
 
 모든 동기화 이벤트는 세계별 증가하는 Sequence를 가진다.
 
-클라이언트는 초기 상태와 이벤트 커서를 조회하고, 해당 커서 이후 이벤트부터 SSE를 수신한다.
+클라이언트는 초기 상태와 이벤트 커서(`event_cursor`)를 조회하고, `GET /worlds/{id}/events?after=<커서>`로 해당 커서 이후 이벤트부터 SSE를 수신한다. 서버는 커밋된 `world_events`를 PostgreSQL Polling으로 읽어 `sequence` 순서대로 전달한다.
 
-연결이 끊기면 마지막 이벤트 이후의 데이터를 재전송받는다.
+연결이 끊기면 `Last-Event-ID`(마지막으로 받은 sequence)로 재연결해 그다음 이벤트부터 재전송받는다. 커서 우선순위는 `Last-Event-ID` → `after`이고, 둘 다 없으면 422다.
 
-이벤트 재전송이 불가능하면 최신 스냅샷을 다시 조회한다.
+커서가 서버의 최신 sequence보다 크면 연결 전에 409 `EVENT_CURSOR_AHEAD`(`details.current_cursor`)를 받으므로, 클라이언트는 `/view`를 다시 조회해 재동기화한다. 상세는 [REST/SSE §9.2](07-rest-sse.md).
 
 ## 9.4 일관성 원칙
 

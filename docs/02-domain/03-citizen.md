@@ -101,7 +101,7 @@ MVP에서는 규칙 기반 의사결정과 가중치 확률을 사용한다.
 - (x1, y1), (x2, y2)는 출발·도착 건물 입구 도로 타일 좌표다. 실제 경로 길이가 아니라 맨해튼 거리를 쓴다. 경로가 길면 화면상 속도가 빨라 보일 수 있으며 초기에는 허용한다.
 - 이 계산은 Python 시뮬레이션 엔진이 소유한다. 프론트엔드는 출발·도착 Tick을 받아 표현만 한다.
 - Python 참고 시그니처(이번 phase에서 엔진 코드는 수정하지 않는다): `calculate_arrival_tick(departure_tick, origin, destination, speed=40)`
-- Phase 3 프론트엔드의 동일 공식 구현은 Mock 엔진 안의 임시 코드이며 영구 도메인 로직이 아니다. Phase 4~5에서 엔진 값으로 대체한다.
+- Phase 3 프론트엔드의 동일 공식 구현은 Mock 엔진 안의 임시 코드이며 영구 도메인 로직이 아니다. 실제 데이터는 이제 REST(`CitizenRead.movement`의 `start_tick`, `arrival_tick`)에서 오며, Mock 1 Tick = 10초는 Mock 모드 전용이다. 실제 Runner는 `RUNNER_TICK_INTERVAL_MS`(1000 ms)마다 `speed` Tick을 진행하고, frontend REST 모드는 이를 시뮬레이션하지 않는다([phase-07](../05-phases/phase-07-frontend-rest-integration.md)).
 
 #### 이동 이벤트(프론트엔드 가정)
 

@@ -14,6 +14,13 @@
 
 - JSON 필드명은 snake_case다.
 
+## SSE 컨벤션
+
+- SSE 엔드포인트(`GET /worlds/{id}/events`)는 `text/event-stream`으로 응답한다. 메시지는 `id`(= sequence), `event`(= 이벤트 type), `data`(JSON 한 줄)를 쓰고 Heartbeat는 id 없는 주석이다.
+- 재연결 커서는 `Last-Event-ID` 헤더 → `after` 쿼리 순서로 읽는다.
+- 스트림을 열기 전의 오류(커서 없음·형식 오류 422, 없는 World 404, 앞선 커서 409)는 아래 에러 응답 형식 그대로 JSON으로 돌려준다. 스트림이 시작된 뒤에는 상태 코드를 바꿀 수 없으므로 연결 전에 모든 검증을 끝낸다.
+- 상세 계약은 [REST/SSE §9.2](../03-architecture/07-rest-sse.md).
+
 ## 에러 응답 형식
 
 ```json

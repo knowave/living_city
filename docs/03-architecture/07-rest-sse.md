@@ -2,7 +2,7 @@
 
 > 원본: README §9.1, §9.2
 
-> 구현 상태: REST 18개 엔드포인트가 구현되었다(`GET /api/v1/health` 별도). `POST /worlds`는 엔진으로 실제 세계를 생성하고 맵(MapChunk 256개)을 같은 트랜잭션에서 저장한다. 맵·건물·시민·기업·요약·`/view` 조회 API는 Backend Phase 3(REST API 완성)에서 구현되었다. 수동 `POST /worlds/{world_id}/ticks`는 PAUSED에서만 진행한다. Simulation Runner는 구현되었다(자동 Tick 진행, [시뮬레이션 엔진 §7.4](03-simulation-engine.md)). SSE는 미구현이다. 다음 순서는 SSE → frontend 실제 데이터 연동이다.
+> 구현 상태: REST 18개 엔드포인트가 구현되었다(`GET /api/v1/health` 별도). `POST /worlds`는 엔진으로 실제 세계를 생성하고 맵(MapChunk 256개)을 같은 트랜잭션에서 저장한다. 맵·건물·시민·기업·요약·`/view` 조회 API는 Backend Phase 3(REST API 완성)에서 구현되었다. 수동 `POST /worlds/{world_id}/ticks`는 PAUSED에서만 진행한다. Simulation Runner는 구현되었다(자동 Tick 진행, [시뮬레이션 엔진 §7.4](03-simulation-engine.md)). SSE(`GET /worlds/{world_id}/events`, PostgreSQL Polling)는 구현되었다([§9.2](#92-sse)). 다음 순서는 frontend 실제 데이터 연동이다.
 > 경로 접두사 (코드 기준): 모든 경로는 `API_V1_STR`(`/api/v1`) 아래에 등록된다 (backend/app/main.py:28). 아래 표의 경로는 접두사를 뺀 상대 경로다.
 
 ## 9.1 REST API
@@ -42,7 +42,7 @@ REST API는 조회와 사용자 명령을 담당한다.
   - `event_cursor`: 같은 트랜잭션에서 읽은 `world_events.sequence` 최댓값이다. 이벤트가 없으면 0이다.
   - 두 값과 데이터는 같은 커밋 상태에서 읽은 것이므로 한 응답 안에서 서로 모순되지 않는다. 같은 `event_cursor`를 받은 두 응답의 데이터는 같다.
   - 이 조회들은 [데이터 저장 설계 §10.6](06-database.md)의 REPEATABLE READ 트랜잭션에서 실행한다. 조회는 행 잠금을 잡지 않으므로 Runner의 쓰기를 막지 않는다.
-  - SSE 재접속 계약(다음 Phase에서 구현): 클라이언트는 응답의 `event_cursor`를 저장해 두었다가 SSE 재연결 때 그 커서 이후 이벤트부터 받는다.
+  - SSE 재접속 계약([§9.2](#92-sse)): 클라이언트는 응답의 `event_cursor`를 저장해 두었다가 SSE 재연결 때 그 커서 이후 이벤트부터 받는다.
 - **시민 이동 정보(`movement`)**: `current_activity`가 `MOVING`인 시민에게만 값이 있다. 값은 그 시민의 가장 최근 `citizen.movement.started` 이벤트 payload(이미 DB id로 바뀐 값)에서 가져온다. 이동 중이 아니거나 도착했으면 `null`이다. 목록, 상세, `/view`가 같은 규칙을 쓴다. `as_of_tick`(= `worlds.current_tick`, 완료한 Tick 수)을 기준으로 이동 중인 시민은 항상 `start_tick < as_of_tick <= arrival_tick`이다. 엔진은 `tick == arrival_tick`인 Tick을 처리할 때 도착시키므로, `as_of_tick == arrival_tick`이면 아직 MOVING이다.
 - **호환성**: 시민·기업 상세는 필드를 더한 응답이다(기존 필드는 그대로). frontend는 아직 이 API를 쓰지 않는다.
 - **성능 목표**: 로컬 PostgreSQL, 시민 100명, Runner x16 실행 중에 각 API를 50회 호출해 p95를 잰다. 목표는 `/view` ≤ 200ms, 맵 전체 청크 256개 ≤ 500ms, 목록·상세 ≤ 100ms다. 목표를 넘으면 결과만 보고하고 테스트를 실패시키지 않는다. 정확성 테스트는 반드시 통과해야 한다.
@@ -99,11 +99,93 @@ REST API는 조회와 사용자 명령을 담당한다.
 
 ## 9.2 SSE
 
-SSE는 서버에서 발생한 상태 변경을 전달한다.
+SSE는 DB에 커밋된 `world_events`를 World별 `sequence` 오름차순으로 전달한다. 클라이언트가 마지막으로 확인한 sequence 다음부터 누락·중복 없이 재생하고, 이어서 새 이벤트를 계속 전달한다.
 
-Endpoint:
+### Endpoint
 
-GET /worlds/{id}/events
+```
+GET /api/v1/worlds/{world_id}/events
+```
+
+응답은 `text/event-stream`이다. 인증은 하지 않는다(인증 TBD, [API 컨벤션](../04-development/05-api-convention.md)). 연결을 열기 전에 World 존재를 확인하는 자리를 두며, 권한 검사는 인증이 정해진 뒤 그 자리에 추가한다.
+
+### 커서
+
+- 우선순위: `Last-Event-ID` 헤더 → `after` 쿼리(정수, 0 이상). 둘 다 없으면 연결 시점의 최댓값으로 대신하지 않고 422를 돌려준다.
+- 커서는 "마지막으로 받은 sequence"이며, 서버는 `sequence > 커서`인 이벤트부터 보낸다.
+
+### 연결 전 검증
+
+스트림을 열기 전에 끝내며, 실패하면 일반 JSON 에러 응답([에러 응답 형식](../04-development/05-api-convention.md))을 돌려준다. 스트림이 시작된 뒤에는 상태 코드를 바꿀 수 없기 때문이다.
+
+| 조건 | 응답 |
+|---|---|
+| 커서가 없음, 음수, 정수가 아님 | 422 `VALIDATION_ERROR` |
+| 없는 World | 404 `WORLD_NOT_FOUND` |
+| 커서가 현재 `max(sequence)`보다 큼 | 409 `EVENT_CURSOR_AHEAD`, `details.current_cursor`에 현재 최댓값. 클라이언트는 `/view`로 다시 동기화한다 |
+
+### 메시지 형식
+
+```
+retry: 3000
+
+id: 1051
+event: citizen.movement.started
+data: {"sequence":1051,"tick":42,"type":"citizen.movement.started","payload":{...},"schema_version":1}
+
+: ping
+
+```
+
+- `id`는 `sequence`, `event`는 이벤트 `type`이다.
+- `data`는 `{sequence, tick, type, payload, schema_version}`를 JSON 한 줄로 쓴다. `payload`는 DB 값을 수정하지 않고 그대로 보낸다.
+- 스트림 시작 시 `retry: 3000`(`SSE_RETRY_MS`)을 한 번 보낸다.
+- 마지막 전송 후 15초(`SSE_HEARTBEAT_INTERVAL_MS`) 동안 보낼 이벤트가 없으면 Heartbeat 주석(`: ping`)을 보낸다. Heartbeat에는 `id`가 없으므로 `Last-Event-ID`와 서버의 커서를 바꾸지 않는다.
+- 응답 헤더: `Cache-Control: no-cache`, `Connection: keep-alive`, `X-Accel-Buffering: no`.
+
+### 전달 방식 (PostgreSQL Polling)
+
+연결마다 다음을 반복한다.
+
+1. `sequence > 커서 ORDER BY sequence LIMIT 500`(`SSE_BATCH_SIZE`)을 조회한다.
+2. 결과를 순서대로 전송하고 커서를 마지막 전송 sequence로 옮긴다.
+3. 결과가 500개면 대기 없이 바로 다시 조회한다(따라잡기). 그보다 적으면 500 ms(`SSE_POLL_INTERVAL_MS`) 기다린다.
+
+- 조회 1회마다 새 DB 세션을 열고 바로 닫는다. 유휴 상태의 SSE 연결은 PostgreSQL 연결을 잡지 않는다.
+- 이미 COMMIT된 행만 읽는다. 롤백된 Tick의 이벤트는 전달되지 않는다.
+- 원본이 `world_events`이므로 Runner가 다른 프로세스에 있어도 동작한다. 이벤트를 쓰는 프로세스와 SSE를 서비스하는 프로세스는 같은 DB만 공유하면 된다.
+- 한 World의 쓰기는 `worlds` 행 잠금으로 직렬화되고 sequence는 빈틈없이 부여되므로, 커서보다 작은 sequence가 나중에 커밋되지 않는다. `> 커서` 조회만으로 누락이 없다.
+- 조회 중 DB 오류는 로그를 남기고 다음 주기에 다시 시도하며 스트림은 유지한다.
+- World 상태(RUNNING, PAUSED, FAILED, ARCHIVED)와 관계없이 스트림은 열려 있다. 새 이벤트가 없으면 Heartbeat만 보낸다.
+- SSE는 읽기 전용이다. 전송 실패는 Tick 트랜잭션에 영향을 주지 않는다.
+
+### 연결 시나리오
+
+1. 클라이언트가 `GET /worlds/{id}/view`를 호출해 `event_cursor=1050`을 받는다.
+2. 응답 직후 SSE에 연결하기 전에 이벤트 1051~1055가 커밋된다.
+3. 클라이언트가 `GET /worlds/{id}/events?after=1050`으로 연결한다.
+4. 서버는 1051~1055를 재생하고, 이어서 새로 커밋되는 이벤트를 전달한다.
+5. 연결이 끊기면 브라우저 `EventSource`가 마지막 `id`를 `Last-Event-ID`로 보내 재연결하므로, 그다음 sequence부터 받는다.
+
+### 종료
+
+- 클라이언트가 연결을 끊거나 요청이 취소되면 해당 스트림이 종료되고 남는 세션이 없다.
+- 서버 종료 시 열린 스트림이 graceful shutdown을 막지 않도록 `uvicorn app.main:app --timeout-graceful-shutdown 5`로 실행한다.
+
+### 설정
+
+| 키 | 기본값 | 의미 |
+|---|---|---|
+| `SSE_POLL_INTERVAL_MS` | `500` | 결과가 배치보다 적을 때 다음 조회까지 대기 |
+| `SSE_BATCH_SIZE` | `500` | 조회 1회 최대 행 수 |
+| `SSE_HEARTBEAT_INTERVAL_MS` | `15000` | 마지막 전송 후 Heartbeat까지 유휴 시간 |
+| `SSE_RETRY_MS` | `3000` | 클라이언트 재연결 대기(`retry:`) |
+
+### 후속 과제
+
+- World별 공유 Poller, PostgreSQL LISTEN/NOTIFY는 측정 결과를 보고 검토한다. NOTIFY를 도입해도 이벤트의 원본은 `world_events`이며 NOTIFY는 조회 시점만 앞당긴다.
+
+### 이벤트 종류
 
 주요 이벤트:
 
